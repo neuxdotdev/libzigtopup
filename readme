@@ -1,0 +1,101 @@
+libzigtopup
+===========
+
+Lightweight and robust Zig library for high-precision top-up, loan, or installment calculation simulations. Built entirely in Zig with no external dependencies (zero dependencies).
+
+ Key Features
+-------------
+
+High Precision: Uses integer arithmetic (Basis Points) to avoid floating-point rounding errors in financial calculations.
+Safe & Robust: Strict overflow and underflow handling using std.math. No "silent" negative values ​​appear.
+Zero Dependencies: Pure Zig standard library. Easy to integrate into any project.
+Clear Data Types: Input and output are structured using easy-to-understand structs.
+
+ Installation
+------------
+
+Add this library to your Zig project using zig fetch:
+
+zig fetch --save=libzigtopup https://codeberg.org/neuxdotdev/libzigtopup.gitv1.0.0
+
+> Note: Replace the URL above with your actual Codeberg/GitHub repository URL.
+
+Then, import the module in your project's build.zig:
+
+const libzigtopupdep = b.dependency("libzigtopup", .{});
+exe.rootmodule.addImport("libzigtopup", libzigtopupdep.module("libzigtopup"));
+
+ How to Use
+------------------
+
+Here's a simple example of how to calculate a loan/top-up simulation:
+
+const std = @import("std");
+const lib = @import("libzigtopup");
+
+pub fn main() !void {
+// Prepare input data
+// asuransibps uses Basis Points (1% = 100 bps)
+const input = lib.InputData{
+.loan = 50000000, // Rp 50 Million
+.installment = 2000000, // Installment per month
+.remaininginstallment = 10, // Remaining 10 months
+.fine = 50000, // Late payment penalty
+.discount = 100000, // Admin discount
+.asuransibps = 150, // Insurance 1.5% (150 bps)
+.tax = 25000, // Stamp duty/etc.
+};
+
+// Calculate simulation
+const result = try lib.hitungSimulasi(input);
+
+std.debug.print("Insurance: Rp {d}\n", .{result.insurancevalue});
+std.debug.print("Total Received: Rp {d}\n", .{result.totalreceived});
+}
+
+ API Reference
+----------------
+
+InputData
+
+Struct to hold calculation parameters.
+
+loan: u64: Total loan/initial top-up amount.
+installment: u64: Installment amount per period.
+remaininginstallment: u64: Number of remaining installment periods.
+fine: u64: Penalty fee (if any).
+discount: u64: Discount.
+insurancebps: u64: Insurance percentage in basis points (1.5% = 150).
+tax: u64: Additional tax.
+
+SimulationResult
+
+Output structure.
+
+insurancevalue: u64: Result of insurance nominal calculation.
+totaldidapat: u64: Final amount received after all deductions and additions.
+
+hitungSimulasi(input: InputData) !SimulasiResult
+
+The main function for performing calculations. Returns an error if:
+
+error.Overflow: If the calculation exceeds the u64 limit.
+error.InputInvalid: If the business logic fails (e.g., the fine is greater than the remaining balance).
+
+ Development & Testing
+--------------------------
+
+To run unit tests that cover normal cases, overflows, and invalid input:
+
+zig build test
+
+To run the sample integration application:
+
+zig build run-example
+
+ License
+----------
+
+This project is licensed under the [MIT License](LICENSE).
+
+Created with  by neuxdotdev using the Zig programming language.
