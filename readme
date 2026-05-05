@@ -16,7 +16,7 @@ Clear Data Types: Input and output are structured using easy-to-understand struc
 
 Add this library to your Zig project using zig fetch:
 
-zig fetch --save=libzigtopup https://codeberg.org/neuxdotdev/libzigtopup.gitv1.0.0
+zig fetch --save=libzigtopup https://github.com/neuxdotdev/libzigtopup.gitv1.0.0
 
 > Note: Replace the URL above with your actual Codeberg/GitHub repository URL.
 
